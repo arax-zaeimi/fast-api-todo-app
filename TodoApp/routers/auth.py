@@ -1,3 +1,5 @@
+import os
+import secrets
 from datetime import timedelta, datetime, timezone
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
@@ -14,7 +16,9 @@ router = APIRouter(
     tags=["auth"],
 )
 
-SECRET_KEY = "cade615d2f0189947329a2dd14c54e2c02ed4088bc0c511cb1655c3de4f0c592"
+# Signs the login tokens. Set SECRET_KEY in the environment; without it a random key is made
+# at start-up, so tokens stop working when the app restarts.
+SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 ALGORITHM = "HS256"
 
 db_dependency = Annotated[Session, Depends(get_db)]
